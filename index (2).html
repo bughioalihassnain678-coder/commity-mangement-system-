@@ -1,0 +1,3271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZAAN COMMITTEE MANAGEMENT</title>
+  <style>
+    :root {
+      /* Softer, Brighter Slate Blue + Champagne Gold Palette */
+      --slate-primary: #526780;
+      --slate-soft: #8193A8;
+      --gold-champagne: #D6BC8D;
+      --gold-deep: #B59763;
+      --warm-bg: #F7F6F2;
+      --white-surface: #FFFFFF;
+      --light-grey: #E9EDF2;
+      --main-text: #34445A;
+      --secondary-text: #728096;
+
+      /* Midnight Navy + Champagne Gold Accents for Login Branding */
+      --navy-midnight: #17243A;
+      --navy-deep: #263B59;
+      --gold-classic: #C6A66B;
+      --soft-cream: #F3F0E9;
+
+      /* Semantic Tokens */
+      --bg-app: var(--warm-bg);
+      --bg-surface: var(--white-surface);
+      --bg-subtle: var(--light-grey);
+      --bg-hover: #F2F4F8;
+      --text-primary: var(--main-text);
+      --text-secondary: var(--secondary-text);
+      --border: #E2E6EC;
+      --border-strong: #CBD3DF;
+
+      --success: #27856B;
+      --success-bg: rgba(39, 133, 107, 0.10);
+      --success-border: rgba(39, 133, 107, 0.28);
+      --warning: #C98A36;
+      --warning-bg: rgba(201, 138, 54, 0.12);
+      --warning-border: rgba(201, 138, 54, 0.32);
+      --danger: #C65C5C;
+      --danger-bg: rgba(198, 92, 92, 0.10);
+      --danger-border: rgba(198, 92, 92, 0.28);
+
+      --shadow-sm: 0 1px 3px rgba(52, 68, 90, 0.05);
+      --shadow-md: 0 6px 18px rgba(52, 68, 90, 0.07);
+      --shadow-lg: 0 16px 36px rgba(23, 36, 58, 0.12);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --sidebar-width: 264px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      /* Matching Softer Slate Dark Palette */
+      --bg-app: #18202C;
+      --bg-surface: #202B3A;
+      --bg-subtle: #283548;
+      --bg-hover: #2D3B50;
+      --text-primary: #F1F3F6;
+      --text-secondary: #A4B1C4;
+      --border: #2F3E54;
+      --border-strong: #3E506B;
+
+      --success: #36A888;
+      --success-bg: rgba(54, 168, 136, 0.14);
+      --success-border: rgba(54, 168, 136, 0.34);
+      --warning: #E0AB56;
+      --warning-bg: rgba(224, 171, 86, 0.14);
+      --warning-border: rgba(224, 171, 86, 0.34);
+      --danger: #E07878;
+      --danger-bg: rgba(224, 120, 120, 0.15);
+      --danger-border: rgba(224, 120, 120, 0.36);
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.22);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.30);
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.55;
+      letter-spacing: 0;
+      min-height: 100vh;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.925rem;
+      line-height: 1.45;
+      letter-spacing: 0;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .text-sm { font-size: 0.85rem; }
+    .text-xs { font-size: 0.76rem; }
+    .text-muted { color: var(--text-secondary); }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.58rem 1.05rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--slate-soft);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--slate-primary);
+      border-color: var(--slate-primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #44576E;
+      border-color: #44576E;
+    }
+    .btn-gold {
+      background: var(--gold-champagne);
+      border-color: var(--gold-champagne);
+      color: #263247;
+      font-weight: 600;
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: #C9AD7B;
+      border-color: #C9AD7B;
+    }
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .btn-success:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #B34D4D;
+      border-color: #B34D4D;
+    }
+    .btn-danger-outline {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+      font-weight: 600;
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+    .btn-sm {
+      padding: 0.36rem 0.74rem;
+      font-size: 0.82rem;
+    }
+
+    /* Circular Theme Icon Button */
+    .theme-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    .theme-circle-btn:hover {
+      border-color: var(--gold-champagne);
+      color: var(--slate-primary);
+      background: var(--bg-subtle);
+      transform: translateY(-1px);
+    }
+    [data-theme="dark"] .theme-circle-btn:hover {
+      color: var(--gold-champagne);
+    }
+    .theme-circle-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Form Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.62rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--slate-primary);
+      box-shadow: 0 0 0 3px rgba(82, 103, 128, 0.16);
+    }
+    textarea.form-control {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .password-field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-field-wrap .form-control {
+      padding-right: 2.65rem;
+    }
+    .password-toggle-btn {
+      position: absolute;
+      right: 0.55rem;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.25rem;
+    }
+    .password-toggle-btn:hover {
+      color: var(--text-primary);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.64rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-paid {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+    .badge-unpaid {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+    .badge-due {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+    .badge-gold {
+      background: rgba(214, 188, 141, 0.22);
+      color: #6F5931;
+      border-color: rgba(214, 188, 141, 0.55);
+    }
+    [data-theme="dark"] .badge-gold {
+      color: var(--gold-champagne);
+      background: rgba(214, 188, 141, 0.16);
+    }
+    .badge-neutral {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    /* =========================================================================
+       LOGIN PAGE (Midnight Navy + Champagne Gold Branding & Crisp Typography)
+    ========================================================================= */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background-color: #F3F0E9;
+      background-image: radial-gradient(circle at top right, rgba(198, 166, 107, 0.14), transparent 48%),
+                        radial-gradient(circle at bottom left, rgba(23, 36, 58, 0.06), transparent 52%);
+    }
+    [data-theme="dark"] .login-wrapper {
+      background-color: #18202C;
+      background-image: radial-gradient(circle at top right, rgba(214, 188, 141, 0.08), transparent 48%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 1px solid #E2DDD3;
+      border-top: 4px solid #C6A66B;
+      border-radius: 14px;
+      padding: 2.35rem 2.15rem 2rem;
+      box-shadow: 0 18px 42px rgba(23, 36, 58, 0.11);
+    }
+    [data-theme="dark"] .login-card {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      border-top-color: #C6A66B;
+    }
+
+    .login-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .login-logo-badge {
+      width: 66px;
+      height: 66px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #17243A 0%, #263B59 100%);
+      border: 1.5px solid #C6A66B;
+      box-shadow: 0 8px 20px rgba(23, 36, 58, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .login-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9A7D46;
+      margin-bottom: 0.3rem;
+    }
+    [data-theme="dark"] .login-eyebrow {
+      color: #D6BC8D;
+    }
+
+    .login-title {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #17243A;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    [data-theme="dark"] .login-title {
+      color: #F1F3F6;
+    }
+
+    .login-subtitle {
+      font-size: 0.86rem;
+      font-weight: 400;
+      color: #5C6B82;
+      margin-top: 0.35rem;
+      line-height: 1.45;
+    }
+    [data-theme="dark"] .login-subtitle {
+      color: var(--text-secondary);
+    }
+
+    .login-card .form-group label {
+      color: #17243A;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .login-card .form-group label {
+      color: var(--text-primary);
+    }
+
+    .login-card .form-control {
+      border-color: #D5D0C5;
+      padding: 0.68rem 0.9rem;
+      font-size: 0.94rem;
+      border-radius: 8px;
+    }
+    [data-theme="dark"] .login-card .form-control {
+      border-color: var(--border-strong);
+    }
+
+    .login-card .form-control:focus {
+      border-color: #263B59;
+      box-shadow: 0 0 0 3px rgba(198, 166, 107, 0.25);
+    }
+
+    .btn-login-submit {
+      width: 100%;
+      padding: 0.74rem 1.1rem;
+      margin-top: 0.35rem;
+      border-radius: 8px;
+      border: 1px solid #17243A;
+      background: linear-gradient(180deg, #263B59 0%, #17243A 100%);
+      color: #FFFFFF;
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: 0 4px 12px rgba(23, 36, 58, 0.16);
+    }
+    .btn-login-submit:hover {
+      background: linear-gradient(180deg, #2E476B 0%, #1D2D48 100%);
+      border-color: #C6A66B;
+      transform: translateY(-1px);
+    }
+
+    .dev-credit {
+      margin-top: 1.65rem;
+      padding-top: 1rem;
+      border-top: 1px solid #EAE6DD;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #5C6B82;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .dev-credit {
+      border-top-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       LIGHTER PROFESSIONAL SIDEBAR & APP SHELL
+    ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      transition: transform 0.25s ease, background-color var(--transition);
+    }
+    .sidebar-header {
+      padding: 1.35rem 1.25rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(214, 188, 141, 0.10) 0%, transparent 100%);
+    }
+    .sidebar-eyebrow {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--gold-deep);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    [data-theme="dark"] .sidebar-eyebrow {
+      color: var(--gold-champagne);
+    }
+    .sidebar-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 1rem 0.75rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.78rem;
+      padding: 0.68rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: all var(--transition);
+      width: 100%;
+    }
+    .nav-item:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+    .nav-item.active {
+      background: rgba(214, 188, 141, 0.18);
+      border-color: rgba(214, 188, 141, 0.55);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .nav-item.active svg {
+      color: var(--gold-deep);
+    }
+    [data-theme="dark"] .nav-item.active svg {
+      color: var(--gold-champagne);
+    }
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .sidebar-footer {
+      padding: 1rem 1.15rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    .sidebar-credit {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+    }
+    .sidebar-logout-btn {
+      width: 100%;
+      padding: 0.52rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all var(--transition);
+    }
+    .sidebar-logout-btn:hover {
+      border-color: var(--slate-primary);
+      background: var(--bg-hover);
+    }
+
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 66px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-width: 0;
+    }
+    .mobile-menu-btn {
+      display: none;
+      padding: 0.45rem;
+    }
+    .page-heading {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .date-pill {
+      padding: 0.36rem 0.82rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .content-container {
+      padding: 1.5rem;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.3rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold-champagne);
+      border-radius: var(--radius-md);
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .stat-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--gold-champagne);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.87rem;
+    }
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .alert-gold {
+      background: rgba(214, 188, 141, 0.16);
+      border-color: rgba(214, 188, 141, 0.45);
+      color: var(--text-primary);
+    }
+    .alert-warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--text-primary);
+    }
+    .alert-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--text-primary);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 32, 44, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+      animation: fadeIn 0.15s ease;
+    }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--gold-champagne);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 80;
+    }
+    .toast {
+      background: var(--slate-primary);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 4px solid var(--gold-champagne);
+      padding: 0.78rem 1rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      font-size: 0.85rem;
+      font-weight: 500;
+      max-width: 350px;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { border-left-color: #4AD1AA; }
+    .toast.error { border-left-color: #F28B8B; }
+    .toast.warning { border-left-color: #F2BE6B; }
+
+    /* Footer */
+    .app-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 32, 44, 0.45);
+      z-index: 35;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .mobile-menu-btn { display: inline-flex; }
+      .content-container { padding: 1rem; }
+      .topbar { padding: 0 1rem; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .date-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN LOGIN SCREEN -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-brand">
+        <!-- Custom Financial Committee & Contribution SVG Logo -->
+        <div class="login-logo-badge" aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="20" r="16.5" stroke="#C6A66B" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+            <path d="M20 7.5L30.5 13.5V25.5L20 31.5L9.5 25.5V13.5L20 7.5Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M14.5 22.5L18.5 18.5L21.5 21L26 15.5" stroke="#C6A66B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20" cy="7.5" r="2" fill="#C6A66B"/>
+            <circle cx="30.5" cy="13.5" r="2" fill="#C6A66B"/>
+            <circle cx="9.5" cy="13.5" r="2" fill="#C6A66B"/>
+            <circle cx="20" cy="31.5" r="2" fill="#C6A66B"/>
+          </svg>
+        </div>
+        <div class="login-eyebrow">Financial Committee System</div>
+        <h1 class="login-title app-brand-name">AZAAN COMMITTEE MANAGEMENT</h1>
+        <p class="login-subtitle">Sign in to manage Main VC rounds, daily collections, and members</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUsername">Admin Username</label>
+          <input type="text" id="loginUsername" class="form-control" value="admin" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Admin Password</label>
+          <div class="password-field-wrap">
+            <input type="password" id="loginPassword" class="form-control" value="admin123" required autocomplete="current-password" />
+            <button type="button" id="togglePasswordBtn" class="password-toggle-btn" aria-label="Show or hide password" title="Show/Hide Password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="loginError" class="text-sm hidden" style="color: var(--danger); margin-bottom: 0.8rem; font-weight: 600;"></div>
+        <button type="submit" class="btn-login-submit">Sign In to Committee Portal</button>
+      </form>
+
+      <div class="dev-credit">Developed by Ali Hassnain Bughio</div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-eyebrow">Main VC Ledger</div>
+        <div class="sidebar-title app-brand-name">AZAAN COMMITTEE MANAGEMENT</div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav" aria-label="Primary Navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="members">
+          <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Members</span>
+        </button>
+        <button class="nav-item" data-view="payments">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Daily Payments</span>
+        </button>
+        <button class="nav-item" data-view="rounds">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>VC Rounds</span>
+        </button>
+        <button class="nav-item" data-view="winners">
+          <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span>Winners</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Payment History</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-credit">Developed by Ali Hassnain Bughio</div>
+        <button id="logoutBtn" class="sidebar-logout-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="btn mobile-menu-btn" type="button" aria-label="Open Navigation Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="text-xs text-muted app-brand-name" style="font-weight: 600;">AZAAN COMMITTEE MANAGEMENT</div>
+            <h2 id="pageTitle" class="page-heading">Dashboard</h2>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="liveDateBadge" class="date-pill"></span>
+          <button id="themeToggleBtn" class="theme-circle-btn" type="button" title="Switch to Dark Mode" aria-label="Switch to Dark Mode">
+            <!-- Lucide Moon / Sun SVG injected dynamically -->
+          </button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="content-container"></main>
+
+      <footer class="app-footer">
+        <span><strong class="app-brand-name">AZAAN COMMITTEE MANAGEMENT</strong> &mdash; Single Main VC System</span>
+        <span>Developed by Ali Hassnain Bughio</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" id="modalBox"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+         1. STORAGE KEYS & DATE UTILITIES
+      ========================================================================= */
+      const STORAGE_KEYS = {
+        STATE: "azaan_vc_vip_state_v1",
+        AUTH: "azaan_vc_vip_auth_v1",
+        THEME: "azaan_vc_vip_theme_v1"
+      };
+
+      const LUCIDE_ICONS = {
+        moon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+        sun: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`
+      };
+
+      function getLocalDateStr(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDaysToDateStr(dateStr, days) {
+        const parts = dateStr.split("-").map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        dt.setDate(dt.getDate() + Number(days));
+        return getLocalDateStr(dt);
+      }
+
+      function diffDays(dateStrA, dateStrB) {
+        const a = dateStrA.split("-").map(Number);
+        const b = dateStrB.split("-").map(Number);
+        const utcA = Date.UTC(a[0], a[1] - 1, a[2]);
+        const utcB = Date.UTC(b[0], b[1] - 1, b[2]);
+        return Math.round((utcB - utcA) / 86400000);
+      }
+
+      function formatDisplayDate(dateStr) {
+        if (!dateStr) return "-";
+        const parts = dateStr.split("-").map(Number);
+        if (parts.length !== 3) return dateStr;
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        return dt.toLocaleDateString("en-PK", { day: "2-digit", month: "short", year: "numeric" });
+      }
+
+      function formatCurrency(amount) {
+        return "Rs. " + Number(amount || 0).toLocaleString("en-PK");
+      }
+
+      function generateId(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /* =========================================================================
+         2. INITIAL SEED STATE & CLEAN RESET STATE
+      ========================================================================= */
+      function createCleanEmptyState(preservedBrandName) {
+        const today = getLocalDateStr();
+        const duration = 15;
+        return {
+          schemaVersion: 1,
+          settings: {
+            committeeName: preservedBrandName || "AZAAN COMMITTEE MANAGEMENT",
+            configuredTotalMembers: 21,
+            dailyContribution: 100,
+            durationOption: "15",
+            customDurationDays: 15,
+            startDate: today,
+            currentRound: 1,
+            currentRoundStartDate: today,
+            sheetsWebAppUrl: ""
+          },
+          members: [],
+          payments: [],
+          winners: [],
+          rounds: [
+            {
+              roundNumber: 1,
+              startDate: today,
+              endDate: addDaysToDateStr(today, duration),
+              durationDays: duration,
+              status: "ACTIVE",
+              winnerId: null,
+              winnerNameSnapshot: null,
+              payoutAmount: null
+            }
+          ],
+          lastActiveDate: today
+        };
+      }
+
+      function createDefaultState() {
+        const today = getLocalDateStr();
+        const yesterday = addDaysToDateStr(today, -1);
+        const startDate = addDaysToDateStr(today, -16);
+        const round2Start = addDaysToDateStr(today, -1);
+
+        const initialMembers = [
+          ["Muhammad Ali", "0300-1122334"],
+          ["Ahmed Raza", "0301-2233445"],
+          ["Bilal Hussain", "0302-3344556"],
+          ["Usman Tariq", "0303-4455667"],
+          ["Hamza Sheikh", "0304-5566778"],
+          ["Zainab Fatima", "0305-6677889"],
+          ["Kamran Akmal", "0306-7788990"],
+          ["Sajid Mahmood", "0307-8899001"],
+          ["Faisal Iqbal", "0308-9900112"],
+          ["Nadia Khan", "0309-1011121"],
+          ["Tariq Jameel", "0311-2122232"],
+          ["Imran Siddiqui", "0312-3233343"],
+          ["Ayesha Malik", "0313-4344454"],
+          ["Waqas Ahmed", "0314-5455565"],
+          ["Hassan Nawaz", "0315-6566676"],
+          ["Zubair Qureshi", "0316-7677787"],
+          ["Salman Butt", "0317-8788898"],
+          ["Asif Javed", "0318-9899909"],
+          ["Rizwan Haider", "0321-1357924"],
+          ["Danish Kaneria", "0322-2468013"],
+          ["Farhan Saeed", ""]
+        ];
+
+        const members = initialMembers.map((entry, idx) => ({
+          id: `MEM-${String(idx + 1).padStart(3, "0")}`,
+          name: entry[0],
+          phone: entry[1],
+          active: true,
+          joinedDate: startDate,
+          hasWon: idx === 0,
+          wonRound: idx === 0 ? 1 : null
+        }));
+
+        const payments = [];
+        members.forEach((m, idx) => {
+          const isPaid = idx < 18;
+          payments.push({
+            id: generateId("PAY"),
+            memberId: m.id,
+            memberNameSnapshot: m.name,
+            date: yesterday,
+            amount: 100,
+            status: isPaid ? "PAID" : "UNPAID",
+            paidAt: isPaid ? `${yesterday}T10:${String(10 + idx).padStart(2, "0")}:00` : null,
+            roundNumber: 2,
+            synced: false
+          });
+        });
+
+        members.forEach((m, idx) => {
+          const isPaid = idx < 6;
+          payments.push({
+            id: generateId("PAY"),
+            memberId: m.id,
+            memberNameSnapshot: m.name,
+            date: today,
+            amount: 100,
+            status: isPaid ? "PAID" : "UNPAID",
+            paidAt: isPaid ? `${today}T09:${String(15 + idx).padStart(2, "0")}:00` : null,
+            roundNumber: 2,
+            synced: false
+          });
+        });
+
+        const round1Pool = 21 * 100 * 15;
+        const winners = [
+          {
+            id: generateId("WIN"),
+            memberId: members[0].id,
+            memberNameSnapshot: members[0].name,
+            roundNumber: 1,
+            winningDate: round2Start,
+            amountReceived: round1Pool
+          }
+        ];
+
+        const rounds = [
+          {
+            roundNumber: 1,
+            startDate: startDate,
+            endDate: round2Start,
+            durationDays: 15,
+            status: "COMPLETED",
+            winnerId: members[0].id,
+            winnerNameSnapshot: members[0].name,
+            payoutAmount: round1Pool
+          },
+          {
+            roundNumber: 2,
+            startDate: round2Start,
+            endDate: addDaysToDateStr(round2Start, 15),
+            durationDays: 15,
+            status: "ACTIVE",
+            winnerId: null,
+            winnerNameSnapshot: null,
+            payoutAmount: null
+          }
+        ];
+
+        return {
+          schemaVersion: 1,
+          settings: {
+            committeeName: "AZAAN COMMITTEE MANAGEMENT",
+            configuredTotalMembers: 21,
+            dailyContribution: 100,
+            durationOption: "15",
+            customDurationDays: 15,
+            startDate: startDate,
+            currentRound: 2,
+            currentRoundStartDate: round2Start,
+            sheetsWebAppUrl: ""
+          },
+          members,
+          payments,
+          winners,
+          rounds,
+          lastActiveDate: today
+        };
+      }
+
+      /* =========================================================================
+         3. APPLICATION STATE & AUTOMATIC DAILY RESET ENGINE
+      ========================================================================= */
+      let appState = null;
+      let currentView = "dashboard";
+      let selectedPaymentDate = getLocalDateStr();
+      let memberSearchQuery = "";
+      let historyFilterDate = "";
+      let historyFilterMember = "";
+      let historyFilterStatus = "ALL";
+      let sheetsStatus = { state: "NOT_CONNECTED", message: "Not Connected — Enter a Google Apps Script Web App URL." };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.STATE);
+          appState = raw ? JSON.parse(raw) : createDefaultState();
+        } catch (err) {
+          console.error("State load error:", err);
+          appState = createDefaultState();
+        }
+        ensureDailyCycleIntegrity();
+        saveState();
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
+      }
+
+      function getEffectiveDuration() {
+        const s = appState.settings;
+        if (s.durationOption === "custom") {
+          return Math.max(1, parseInt(s.customDurationDays, 10) || 15);
+        }
+        return Math.max(1, parseInt(s.durationOption, 10) || 15);
+      }
+
+      function ensureDailyRecordsForDate(targetDate) {
+        const activeMembers = appState.members.filter(m => m.active !== false);
+        const dailyAmt = Number(appState.settings.dailyContribution) || 100;
+        const roundNum = Number(appState.settings.currentRound) || 1;
+        let created = false;
+
+        activeMembers.forEach(member => {
+          const exists = appState.payments.some(
+            p => p.memberId === member.id && p.date === targetDate
+          );
+          if (!exists) {
+            appState.payments.push({
+              id: generateId("PAY"),
+              memberId: member.id,
+              memberNameSnapshot: member.name,
+              date: targetDate,
+              amount: dailyAmt,
+              status: "UNPAID",
+              paidAt: null,
+              roundNumber: roundNum,
+              synced: false
+            });
+            created = true;
+          }
+        });
+        return created;
+      }
+
+      function ensureDailyCycleIntegrity() {
+        const today = getLocalDateStr();
+        let changed = false;
+
+        if (ensureDailyRecordsForDate(today)) {
+          changed = true;
+        }
+
+        if (appState.lastActiveDate !== today) {
+          appState.lastActiveDate = today;
+          selectedPaymentDate = today;
+          changed = true;
+        }
+
+        if (changed) saveState();
+      }
+
+      function startSystemClockWatcher() {
+        updateTopbarDate();
+        setInterval(() => {
+          const nowStr = getLocalDateStr();
+          updateTopbarDate();
+          if (appState && appState.lastActiveDate !== nowStr) {
+            ensureDailyCycleIntegrity();
+            selectedPaymentDate = nowStr;
+            showToast(`New date (${formatDisplayDate(nowStr)}) detected. Fresh UNPAID daily cycle generated.`, "info");
+            renderCurrentView();
+          }
+        }, 15000);
+      }
+
+      function updateTopbarDate() {
+        const badge = document.getElementById("liveDateBadge");
+        if (!badge) return;
+        badge.textContent = new Date().toLocaleDateString("en-PK", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+      }
+
+      /* =========================================================================
+         4. BUSINESS LOGIC CALCULATIONS
+      ========================================================================= */
+      function getMemberById(id) {
+        return appState.members.find(m => m.id === id) || null;
+      }
+
+      function getMemberDisplayName(memberId, fallbackName) {
+        const m = getMemberById(memberId);
+        return m ? m.name : (fallbackName || "Removed Member");
+      }
+
+      function getActiveMembers() {
+        return appState.members.filter(m => m.active !== false);
+      }
+
+      function getRoundMetrics() {
+        const s = appState.settings;
+        const duration = getEffectiveDuration();
+        const activeMembers = getActiveMembers();
+        const activeCount = activeMembers.length;
+        const configuredTotal = activeCount > 0
+          ? Math.max(activeCount, Number(s.configuredTotalMembers) || activeCount)
+          : (Number(s.configuredTotalMembers) || 0);
+        const currentRound = Number(s.currentRound) || 1;
+        const roundStart = s.currentRoundStartDate || s.startDate || getLocalDateStr();
+        const nextRoundDate = addDaysToDateStr(roundStart, duration);
+        const today = getLocalDateStr();
+        const daysRemaining = Math.max(0, diffDays(today, nextRoundDate));
+        const completedRounds = appState.rounds.filter(r => r.status === "COMPLETED").length;
+        const remainingWinners = Math.max(0, activeMembers.filter(m => !m.hasWon).length);
+        const dailyAmt = Number(s.dailyContribution) || 0;
+        const poolAmount = activeCount * dailyAmt * duration;
+
+        return {
+          duration,
+          activeCount,
+          configuredTotal,
+          currentRound,
+          roundStart,
+          nextRoundDate,
+          daysRemaining,
+          completedRounds,
+          remainingWinners,
+          dailyAmt,
+          poolAmount
+        };
+      }
+
+      function hasYesterdayDue(memberId) {
+        const today = getLocalDateStr();
+        const yesterday = addDaysToDateStr(today, -1);
+        const record = appState.payments.find(
+          p => p.memberId === memberId && p.date === yesterday
+        );
+        return Boolean(record && record.status === "UNPAID");
+      }
+
+      function getYesterdayDueRecords() {
+        const today = getLocalDateStr();
+        const yesterday = addDaysToDateStr(today, -1);
+        return appState.payments.filter(p => p.date === yesterday && p.status === "UNPAID");
+      }
+
+      /* =========================================================================
+         5. THEME SWITCHER (MOON FOR DARK MODE, SUN FOR LIGHT MODE)
+      ========================================================================= */
+      function initTheme() {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || "light";
+        applyTheme(savedTheme);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem(STORAGE_KEYS.THEME, theme);
+        const btn = document.getElementById("themeToggleBtn");
+        if (!btn) return;
+
+        if (theme === "dark") {
+          btn.innerHTML = LUCIDE_ICONS.sun;
+          btn.title = "Switch to Light Mode";
+          btn.setAttribute("aria-label", "Switch to Light Mode");
+        } else {
+          btn.innerHTML = LUCIDE_ICONS.moon;
+          btn.title = "Switch to Dark Mode";
+          btn.setAttribute("aria-label", "Switch to Dark Mode");
+        }
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute("data-theme") || "light";
+        applyTheme(current === "light" ? "dark" : "light");
+      }
+
+      function applyBrandName() {
+        const name = (appState && appState.settings && appState.settings.committeeName)
+          ? appState.settings.committeeName.trim()
+          : "AZAAN COMMITTEE MANAGEMENT";
+        document.title = name;
+        document.querySelectorAll(".app-brand-name").forEach(el => {
+          el.textContent = name;
+        });
+      }
+
+      function checkAuth() {
+        const isAuth = localStorage.getItem(STORAGE_KEYS.AUTH) === "true";
+        const loginView = document.getElementById("loginView");
+        const appShell = document.getElementById("appShell");
+
+        if (isAuth) {
+          loginView.classList.add("hidden");
+          appShell.classList.remove("hidden");
+          renderCurrentView();
+        } else {
+          appShell.classList.add("hidden");
+          loginView.classList.remove("hidden");
+        }
+      }
+
+      /* =========================================================================
+         6. TOASTS, MODALS & ROUTING
+      ========================================================================= */
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(8px)";
+          toast.style.transition = "all 0.2s ease";
+          setTimeout(() => toast.remove(), 220);
+        }, 3400);
+      }
+
+      function openModal(title, bodyHtml) {
+        const backdrop = document.getElementById("modalBackdrop");
+        const box = document.getElementById("modalBox");
+        box.innerHTML = `
+          <div class="modal-header">
+            <h3 style="font-size: 1.04rem; font-weight: 700;">${escapeHtml(title)}</h3>
+            <button type="button" class="btn btn-sm" id="closeModalBtn">Close</button>
+          </div>
+          <div>${bodyHtml}</div>
+        `;
+        backdrop.classList.remove("hidden");
+        document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      }
+
+      function closeModal() {
+        document.getElementById("modalBackdrop").classList.add("hidden");
+        document.getElementById("modalBox").innerHTML = "";
+      }
+
+      const VIEW_TITLES = {
+        dashboard: "Dashboard",
+        members: "Member Management",
+        payments: "Daily Payments",
+        rounds: "VC Rounds",
+        winners: "Winners Management",
+        history: "Payment History",
+        settings: "Settings & Integrations"
+      };
+
+      function switchView(viewName) {
+        currentView = viewName;
+        document.querySelectorAll(".nav-item").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        document.getElementById("pageTitle").textContent = VIEW_TITLES[viewName] || "Dashboard";
+        closeMobileSidebar();
+        renderCurrentView();
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sidebarOverlay").classList.add("hidden");
+      }
+
+      function renderCurrentView() {
+        ensureDailyCycleIntegrity();
+        applyBrandName();
+        const container = document.getElementById("mainContent");
+        switch (currentView) {
+          case "dashboard": renderDashboard(container); break;
+          case "members": renderMembers(container); break;
+          case "payments": renderDailyPayments(container); break;
+          case "rounds": renderRounds(container); break;
+          case "winners": renderWinners(container); break;
+          case "history": renderHistory(container); break;
+          case "settings": renderSettings(container); break;
+          default: renderDashboard(container);
+        }
+      }
+
+      /* =========================================================================
+         7. VIEW: DASHBOARD
+      ========================================================================= */
+      function renderDashboard(container) {
+        const today = getLocalDateStr();
+        const yesterday = addDaysToDateStr(today, -1);
+        const metrics = getRoundMetrics();
+        const activeMembers = getActiveMembers();
+
+        const todayRecords = appState.payments.filter(p => p.date === today);
+        const paidTodayRecords = todayRecords.filter(p => p.status === "PAID");
+        const unpaidTodayRecords = todayRecords.filter(p => p.status === "UNPAID");
+
+        const expectedToday = todayRecords.reduce((s, p) => s + Number(p.amount), 0);
+        const receivedToday = paidTodayRecords.reduce((s, p) => s + Number(p.amount), 0);
+        const unpaidTodayAmount = unpaidTodayRecords.reduce((s, p) => s + Number(p.amount), 0);
+
+        const totalWinners = appState.winners.length;
+        const elapsedDays = Math.max(0, Math.min(metrics.duration, diffDays(metrics.roundStart, today)));
+        const progressPct = metrics.duration > 0 ? Math.min(100, Math.round((elapsedDays / metrics.duration) * 100)) : 0;
+
+        const yesterdayDueList = getYesterdayDueRecords();
+        const recentPayments = [...appState.payments]
+          .filter(p => p.status === "PAID")
+          .sort((a, b) => (b.paidAt || b.date).localeCompare(a.paidAt || a.date))
+          .slice(0, 6);
+        const recentWinners = [...appState.winners].reverse().slice(0, 5);
+
+        container.innerHTML = `
+          ${yesterdayDueList.length > 0 ? `
+            <div class="alert alert-warning">
+              <div>
+                <strong>Due Payment Alert (Yesterday &mdash; ${formatDisplayDate(yesterday)}):</strong>
+                ${yesterdayDueList.length} member(s) have unpaid contributions from yesterday:
+                <span class="font-semibold">${yesterdayDueList.map(d => escapeHtml(getMemberDisplayName(d.memberId, d.memberNameSnapshot))).join(", ")}</span>.
+              </div>
+              <button type="button" class="btn btn-sm" id="dashReviewYesterdayBtn">Review Yesterday</button>
+            </div>
+          ` : ""}
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Members</div>
+              <div class="stat-value">${activeMembers.length}</div>
+              <div class="stat-sub">Configured target: ${metrics.configuredTotal}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Today's Expected Collection</div>
+              <div class="stat-value">${formatCurrency(expectedToday)}</div>
+              <div class="stat-sub">${formatCurrency(metrics.dailyAmt)} / member</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Today's Received Collection</div>
+              <div class="stat-value" style="color: var(--success);">${formatCurrency(receivedToday)}</div>
+              <div class="stat-sub">${paidTodayRecords.length} of ${todayRecords.length} paid</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Today's Unpaid Amount</div>
+              <div class="stat-value" style="color: ${unpaidTodayAmount > 0 ? "var(--danger)" : "var(--text-primary)"};">${formatCurrency(unpaidTodayAmount)}</div>
+              <div class="stat-sub">${unpaidTodayRecords.length} pending</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Paid Members</div>
+              <div class="stat-value">${paidTodayRecords.length}</div>
+              <div class="stat-sub">Date: ${formatDisplayDate(today)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Unpaid Members</div>
+              <div class="stat-value">${unpaidTodayRecords.length}</div>
+              <div class="stat-sub">Awaiting daily payment</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Current Round</div>
+              <div class="stat-value">Round #${metrics.currentRound}</div>
+              <div class="stat-sub">${metrics.daysRemaining} day(s) remaining</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Winners</div>
+              <div class="stat-value">${totalWinners}</div>
+              <div class="stat-sub">Completed rounds: ${metrics.completedRounds}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Remaining Winners</div>
+              <div class="stat-value">${metrics.remainingWinners}</div>
+              <div class="stat-sub">Eligible active members</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Next VC Opening Date</div>
+              <div class="stat-value" style="font-size: 1.12rem;">${formatDisplayDate(metrics.nextRoundDate)}</div>
+              <div class="stat-sub">Round duration: ${metrics.duration} days</div>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-4">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Round #${metrics.currentRound} Progress &amp; Pool</h3>
+                <span class="badge badge-gold">${progressPct}% Elapsed</span>
+              </div>
+              <div class="progress-track mb-3">
+                <div class="progress-fill" style="width: ${progressPct}%;"></div>
+              </div>
+              <div class="grid-3 text-sm">
+                <div>
+                  <div class="text-muted">Round Start</div>
+                  <div class="font-semibold">${formatDisplayDate(metrics.roundStart)}</div>
+                </div>
+                <div>
+                  <div class="text-muted">Next Opening</div>
+                  <div class="font-semibold">${formatDisplayDate(metrics.nextRoundDate)}</div>
+                </div>
+                <div>
+                  <div class="text-muted">Round VC Amount</div>
+                  <div class="font-semibold">${formatCurrency(metrics.poolAmount)}</div>
+                </div>
+              </div>
+              <div class="mt-4 flex gap-2" style="flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="dashGoPaymentsBtn">Open Daily Payments</button>
+                <button type="button" class="btn btn-gold btn-sm" id="dashGoWinnersBtn">Select Round Winner</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Daily Collection Overview</h3>
+                <span class="text-xs text-muted">${formatDisplayDate(today)}</span>
+              </div>
+              <div class="table-wrap" style="max-height: 220px; overflow-y: auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Member</th>
+                      <th>Status</th>
+                      <th>Quick Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${todayRecords.length === 0 ? `<tr><td colspan="3" class="text-muted">No active members configured.</td></tr>` :
+                      todayRecords.slice(0, 8).map(rec => {
+                        const name = getMemberDisplayName(rec.memberId, rec.memberNameSnapshot);
+                        const yDue = hasYesterdayDue(rec.memberId);
+                        return `
+                          <tr>
+                            <td>
+                              <div class="font-semibold">${escapeHtml(name)}</div>
+                              ${yDue ? `<span class="badge badge-due mt-2">YESTERDAY DUE</span>` : ""}
+                            </td>
+                            <td>
+                              ${rec.status === "PAID"
+                                ? `<span class="badge badge-paid">PAID</span>`
+                                : `<span class="badge badge-unpaid">UNPAID</span>`}
+                            </td>
+                            <td>
+                              ${rec.status === "UNPAID"
+                                ? `<button type="button" class="btn btn-success btn-sm quick-pay-btn" data-id="${rec.id}">PAID</button>`
+                                : `<span class="text-xs text-muted">${rec.paidAt ? new Date(rec.paidAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Paid"}</span>`}
+                            </td>
+                          </tr>
+                        `;
+                      }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Recent Payments</h3>
+                <button type="button" class="btn btn-sm" id="dashViewHistoryBtn">View All</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Member</th>
+                      <th>Date</th>
+                      <th>Amount</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${recentPayments.length === 0
+                      ? `<tr><td colspan="4" class="text-muted">No paid entries recorded yet.</td></tr>`
+                      : recentPayments.map(p => `
+                        <tr>
+                          <td class="font-semibold">${escapeHtml(getMemberDisplayName(p.memberId, p.memberNameSnapshot))}</td>
+                          <td>${formatDisplayDate(p.date)}</td>
+                          <td>${formatCurrency(p.amount)}</td>
+                          <td class="text-xs text-muted">${p.paidAt ? new Date(p.paidAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "-"}</td>
+                        </tr>
+                      `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Recent Winners</h3>
+                <span class="badge badge-gold">Main VC Cycle</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Round</th>
+                      <th>Winner</th>
+                      <th>Date</th>
+                      <th>VC Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${recentWinners.length === 0
+                      ? `<tr><td colspan="4" class="text-muted">No winners selected yet.</td></tr>`
+                      : recentWinners.map(w => `
+                        <tr>
+                          <td><span class="badge badge-gold">Round #${w.roundNumber}</span></td>
+                          <td class="font-semibold">${escapeHtml(getMemberDisplayName(w.memberId, w.memberNameSnapshot))}</td>
+                          <td>${formatDisplayDate(w.winningDate)}</td>
+                          <td class="font-semibold">${formatCurrency(w.amountReceived)}</td>
+                        </tr>
+                      `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const yBtn = document.getElementById("dashReviewYesterdayBtn");
+        if (yBtn) {
+          yBtn.addEventListener("click", () => {
+            selectedPaymentDate = yesterday;
+            switchView("payments");
+          });
+        }
+        document.getElementById("dashGoPaymentsBtn").addEventListener("click", () => switchView("payments"));
+        document.getElementById("dashGoWinnersBtn").addEventListener("click", () => switchView("winners"));
+        document.getElementById("dashViewHistoryBtn").addEventListener("click", () => switchView("history"));
+
+        container.querySelectorAll(".quick-pay-btn").forEach(btn => {
+          btn.addEventListener("click", () => markPaymentAsPaid(btn.dataset.id));
+        });
+      }
+
+      /* =========================================================================
+         8. VIEW: MEMBERS MANAGEMENT
+      ========================================================================= */
+      function renderMembers(container) {
+        const q = memberSearchQuery.trim().toLowerCase();
+        const activeList = appState.members.filter(m => {
+          if (m.active === false) return false;
+          if (!q) return true;
+          return (
+            m.name.toLowerCase().includes(q) ||
+            m.id.toLowerCase().includes(q) ||
+            (m.phone && m.phone.toLowerCase().includes(q))
+          );
+        });
+        const removedList = appState.members.filter(m => m.active === false);
+
+        container.innerHTML = `
+          <div class="card mb-4">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Register New Member</h3>
+                <p class="text-xs text-muted mt-2">Member Name is compulsory. Phone number is optional. A permanent unique ID is assigned automatically.</p>
+              </div>
+            </div>
+            <form id="addMemberForm" class="grid-3" style="align-items: end;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="newMemberName">Member Full Name *</label>
+                <input type="text" id="newMemberName" class="form-control" placeholder="Enter member name" required />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="newMemberPhone">Phone Number (Optional)</label>
+                <input type="text" id="newMemberPhone" class="form-control" placeholder="e.g., 0300-1234567" />
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">+ Add Member</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Active Committee Members (${activeList.length})</h3>
+              <div style="min-width: 240px; flex: 1; max-width: 340px;">
+                <input type="search" id="memberSearchInput" class="form-control" placeholder="Search name, ID, or phone..." value="${escapeHtml(memberSearchQuery)}" />
+              </div>
+            </div>
+
+            <div class="alert alert-gold">
+              <span><strong>Committee Policy:</strong> Members who have received their VC remain active contributors and continue paying daily until the entire Main VC cycle completes.</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Permanent ID</th>
+                    <th>Member Name</th>
+                    <th>Phone</th>
+                    <th>VC Status</th>
+                    <th>Total Contributed</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${activeList.length === 0
+                    ? `<tr><td colspan="6" class="text-muted">No active members found. Add a member above to begin.</td></tr>`
+                    : activeList.map(m => {
+                      const totalPaid = appState.payments
+                        .filter(p => p.memberId === m.id && p.status === "PAID")
+                        .reduce((s, p) => s + Number(p.amount), 0);
+                      return `
+                        <tr>
+                          <td class="mono text-xs">${escapeHtml(m.id)}</td>
+                          <td class="font-semibold">${escapeHtml(m.name)}</td>
+                          <td class="text-sm">${m.phone ? escapeHtml(m.phone) : `<span class="text-muted">Not provided</span>`}</td>
+                          <td>
+                            ${m.hasWon
+                              ? `<span class="badge badge-gold">VC Received (Round #${m.wonRound})</span>`
+                              : `<span class="badge badge-neutral">Awaiting VC</span>`}
+                          </td>
+                          <td class="font-semibold">${formatCurrency(totalPaid)}</td>
+                          <td>
+                            <div class="flex gap-2" style="flex-wrap: wrap;">
+                              <button type="button" class="btn btn-sm view-member-btn" data-id="${m.id}">Details</button>
+                              <button type="button" class="btn btn-sm edit-member-btn" data-id="${m.id}">Edit</button>
+                              <button type="button" class="btn btn-danger-outline btn-sm remove-member-btn" data-id="${m.id}">Remove</button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            ${removedList.length > 0 ? `
+              <div class="mt-4">
+                <h4 class="text-sm font-bold text-muted mb-2">Removed Members (Historical Payments &amp; Winner Records Preserved: ${removedList.length})</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Permanent ID</th>
+                        <th>Name</th>
+                        <th>Winner Record</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${removedList.map(m => `
+                        <tr>
+                          <td class="mono text-xs">${escapeHtml(m.id)}</td>
+                          <td>${escapeHtml(m.name)}</td>
+                          <td>${m.hasWon ? `Won Round #${m.wonRound}` : "No VC payout"}</td>
+                          <td>
+                            <div class="flex gap-2">
+                              <button type="button" class="btn btn-sm view-member-btn" data-id="${m.id}">History</button>
+                              <button type="button" class="btn btn-sm restore-member-btn" data-id="${m.id}">Restore</button>
+                            </div>
+                          </td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+        document.getElementById("addMemberForm").addEventListener("submit", e => {
+          e.preventDefault();
+          const name = document.getElementById("newMemberName").value.trim();
+          const phone = document.getElementById("newMemberPhone").value.trim();
+
+          if (!name) {
+            showToast("Member name is compulsory and cannot be empty.", "error");
+            return;
+          }
+
+          const nextSeq = appState.members.length + 1;
+          const newId = `MEM-${String(nextSeq).padStart(3, "0")}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+          const today = getLocalDateStr();
+
+          appState.members.push({
+            id: newId,
+            name,
+            phone,
+            active: true,
+            joinedDate: today,
+            hasWon: false,
+            wonRound: null
+          });
+
+          ensureDailyRecordsForDate(today);
+          saveState();
+          showToast(`Member "${name}" added (${newId}).`, "success");
+          renderCurrentView();
+        });
+
+        document.getElementById("memberSearchInput").addEventListener("input", e => {
+          memberSearchQuery = e.target.value;
+          renderMembers(container);
+          const inp = document.getElementById("memberSearchInput");
+          inp.focus();
+          inp.setSelectionRange(inp.value.length, inp.value.length);
+        });
+
+        container.querySelectorAll(".view-member-btn").forEach(btn => {
+          btn.addEventListener("click", () => openMemberDetailsModal(btn.dataset.id));
+        });
+        container.querySelectorAll(".edit-member-btn").forEach(btn => {
+          btn.addEventListener("click", () => openEditMemberModal(btn.dataset.id));
+        });
+        container.querySelectorAll(".remove-member-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const m = getMemberById(btn.dataset.id);
+            if (!m) return;
+            openModal("Remove Member Confirmation", `
+              <p class="mb-3">Remove <strong>${escapeHtml(m.name)}</strong> (<span class="mono">${escapeHtml(m.id)}</span>) from active daily payment collection?</p>
+              <div class="alert alert-gold">
+                <span>All historical payment entries and winner records linked to <strong>${escapeHtml(m.id)}</strong> will be preserved permanently.</span>
+              </div>
+              <div class="flex gap-2" style="justify-content: flex-end;">
+                <button type="button" class="btn" id="cancelRemoveBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmRemoveBtn">Confirm Remove</button>
+              </div>
+            `);
+            document.getElementById("cancelRemoveBtn").addEventListener("click", closeModal);
+            document.getElementById("confirmRemoveBtn").addEventListener("click", () => {
+              m.active = false;
+              saveState();
+              closeModal();
+              showToast(`Member "${m.name}" removed; historical records preserved.`, "warning");
+              renderCurrentView();
+            });
+          });
+        });
+        container.querySelectorAll(".restore-member-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const m = getMemberById(btn.dataset.id);
+            if (!m) return;
+            m.active = true;
+            ensureDailyRecordsForDate(getLocalDateStr());
+            saveState();
+            showToast(`Member "${m.name}" restored.`, "success");
+            renderCurrentView();
+          });
+        });
+      }
+
+      function openEditMemberModal(memberId) {
+        const m = getMemberById(memberId);
+        if (!m) return;
+        openModal(`Edit Member (${m.id})`, `
+          <form id="editMemberForm">
+            <div class="form-group">
+              <label for="editMemberName">Member Full Name *</label>
+              <input type="text" id="editMemberName" class="form-control" value="${escapeHtml(m.name)}" required />
+            </div>
+            <div class="form-group">
+              <label for="editMemberPhone">Phone Number (Optional)</label>
+              <input type="text" id="editMemberPhone" class="form-control" value="${escapeHtml(m.phone || "")}" />
+            </div>
+            <p class="text-xs text-muted mb-3">All historical payment and winner records remain linked to permanent ID <span class="mono">${escapeHtml(m.id)}</span>.</p>
+            <div class="flex gap-2" style="justify-content: flex-end;">
+              <button type="button" class="btn" id="cancelEditMemberBtn">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>
+        `);
+        document.getElementById("cancelEditMemberBtn").addEventListener("click", closeModal);
+        document.getElementById("editMemberForm").addEventListener("submit", e => {
+          e.preventDefault();
+          const newName = document.getElementById("editMemberName").value.trim();
+          const newPhone = document.getElementById("editMemberPhone").value.trim();
+          if (!newName) {
+            showToast("Member name cannot be empty.", "error");
+            return;
+          }
+          m.name = newName;
+          m.phone = newPhone;
+          saveState();
+          closeModal();
+          showToast("Member details updated.", "success");
+          renderCurrentView();
+        });
+      }
+
+      function openMemberDetailsModal(memberId) {
+        const m = getMemberById(memberId);
+        if (!m) return;
+        const memberPayments = appState.payments
+          .filter(p => p.memberId === m.id)
+          .sort((a, b) => b.date.localeCompare(a.date));
+        const totalPaid = memberPayments
+          .filter(p => p.status === "PAID")
+          .reduce((s, p) => s + Number(p.amount), 0);
+        const winRecords = appState.winners.filter(w => w.memberId === m.id);
+
+        openModal(`Member Details: ${m.name}`, `
+          <div class="grid-2 mb-3 text-sm">
+            <div><span class="text-muted">Permanent ID:</span> <strong class="mono">${escapeHtml(m.id)}</strong></div>
+            <div><span class="text-muted">Phone:</span> <strong>${m.phone ? escapeHtml(m.phone) : "Not provided"}</strong></div>
+            <div><span class="text-muted">Status:</span> <strong>${m.active !== false ? "Active Member" : "Removed"}</strong></div>
+            <div><span class="text-muted">Total Paid:</span> <strong style="color: var(--success);">${formatCurrency(totalPaid)}</strong></div>
+          </div>
+
+          <h4 class="text-sm font-bold mb-2">Winner History</h4>
+          ${winRecords.length === 0
+            ? `<p class="text-xs text-muted mb-3">Has not received the VC payout yet.</p>`
+            : `<div class="table-wrap mb-3">
+                <table>
+                  <thead><tr><th>Round #</th><th>Winning Date</th><th>VC Amount Received</th></tr></thead>
+                  <tbody>
+                    ${winRecords.map(w => `
+                      <tr>
+                        <td><span class="badge badge-gold">Round #${w.roundNumber}</span></td>
+                        <td>${formatDisplayDate(w.winningDate)}</td>
+                        <td class="font-semibold">${formatCurrency(w.amountReceived)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>`}
+
+          <h4 class="text-sm font-bold mb-2">Payment History (${memberPayments.length} records)</h4>
+          <div class="table-wrap" style="max-height: 240px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Round</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${memberPayments.length === 0
+                  ? `<tr><td colspan="5" class="text-muted">No payment records found.</td></tr>`
+                  : memberPayments.map(p => `
+                    <tr>
+                      <td>${formatDisplayDate(p.date)}</td>
+                      <td>#${p.roundNumber || "-"}</td>
+                      <td>${formatCurrency(p.amount)}</td>
+                      <td>${p.status === "PAID" ? `<span class="badge badge-paid">PAID</span>` : `<span class="badge badge-unpaid">UNPAID</span>`}</td>
+                      <td class="text-xs text-muted">${p.paidAt ? new Date(p.paidAt).toLocaleString() : "-"}</td>
+                    </tr>
+                  `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `);
+      }
+
+      /* =========================================================================
+         9. VIEW: DAILY PAYMENTS
+      ========================================================================= */
+      function markPaymentAsPaid(paymentId) {
+        const record = appState.payments.find(p => p.id === paymentId);
+        if (!record || record.status === "PAID") return;
+
+        record.status = "PAID";
+        record.paidAt = new Date().toISOString();
+        record.memberNameSnapshot = getMemberDisplayName(record.memberId, record.memberNameSnapshot);
+        record.synced = false;
+
+        saveState();
+        showToast(`Marked PAID: ${record.memberNameSnapshot} (${formatCurrency(record.amount)}).`, "success");
+        renderCurrentView();
+      }
+
+      function renderDailyPayments(container) {
+        const today = getLocalDateStr();
+        const yesterday = addDaysToDateStr(today, -1);
+
+        if (selectedPaymentDate === today) {
+          ensureDailyRecordsForDate(today);
+          saveState();
+        }
+
+        const dateRecords = appState.payments.filter(p => p.date === selectedPaymentDate);
+        const paidCount = dateRecords.filter(p => p.status === "PAID").length;
+        const unpaidCount = dateRecords.filter(p => p.status === "UNPAID").length;
+        const collectedSum = dateRecords
+          .filter(p => p.status === "PAID")
+          .reduce((s, p) => s + Number(p.amount), 0);
+
+        const isViewingToday = selectedPaymentDate === today;
+        const isViewingYesterday = selectedPaymentDate === yesterday;
+
+        container.innerHTML = `
+          <div class="card mb-4">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Daily Contribution Sheet &mdash; ${formatDisplayDate(selectedPaymentDate)}</h3>
+                <p class="text-xs text-muted mt-2">
+                  ${isViewingToday
+                    ? "Active today cycle. Every new calendar day generates fresh UNPAID entries automatically. Yesterday's unpaid entries display a YESTERDAY DUE indicator."
+                    : "Viewing historical date ledger. Past records are never overwritten."}
+                </p>
+              </div>
+              <div class="flex gap-2 items-center" style="flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm ${isViewingYesterday ? "btn-primary" : ""}" id="selectYesterdayBtn">Yesterday (${formatDisplayDate(yesterday)})</button>
+                <button type="button" class="btn btn-sm ${isViewingToday ? "btn-primary" : ""}" id="selectTodayBtn">Today (${formatDisplayDate(today)})</button>
+                <input type="date" id="paymentDatePicker" class="form-control" style="width: auto;" value="${selectedPaymentDate}" max="${today}" />
+              </div>
+            </div>
+
+            <div class="grid-3 mb-4">
+              <div class="stat-card">
+                <div class="stat-label">Selected Date</div>
+                <div class="stat-value" style="font-size: 1.12rem;">${formatDisplayDate(selectedPaymentDate)}</div>
+                <div class="stat-sub">${isViewingToday ? "Current System Date" : "Historical Date"}</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Collected on Date</div>
+                <div class="stat-value" style="color: var(--success);">${formatCurrency(collectedSum)}</div>
+                <div class="stat-sub">${paidCount} Paid / ${unpaidCount} Unpaid</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Daily Contribution</div>
+                <div class="stat-value" style="font-size: 1.12rem;">${formatCurrency(appState.settings.dailyContribution)} / member</div>
+                <div class="stat-sub">Includes previous VC winners</div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Member ID</th>
+                    <th>Member Name</th>
+                    <th>VC Cycle Role</th>
+                    <th>Payment Date</th>
+                    <th>Today's Amount</th>
+                    <th>Status</th>
+                    <th>Payment Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${dateRecords.length === 0
+                    ? `<tr><td colspan="7" class="text-muted">No payment records found for ${formatDisplayDate(selectedPaymentDate)}.</td></tr>`
+                    : dateRecords.map(rec => {
+                      const member = getMemberById(rec.memberId);
+                      const displayName = getMemberDisplayName(rec.memberId, rec.memberNameSnapshot);
+                      const showYDue = isViewingToday && hasYesterdayDue(rec.memberId);
+
+                      return `
+                        <tr>
+                          <td class="mono text-xs">${escapeHtml(rec.memberId)}</td>
+                          <td>
+                            <div class="font-semibold">${escapeHtml(displayName)}</div>
+                            ${showYDue ? `<span class="badge badge-due mt-2">YESTERDAY DUE</span>` : ""}
+                          </td>
+                          <td>
+                            ${member && member.hasWon
+                              ? `<span class="badge badge-gold">Winner R#${member.wonRound} (Continues Paying)</span>`
+                              : `<span class="badge badge-neutral">Active Contributor</span>`}
+                          </td>
+                          <td>${formatDisplayDate(rec.date)}</td>
+                          <td class="font-semibold">${formatCurrency(rec.amount)}</td>
+                          <td>
+                            ${rec.status === "PAID"
+                              ? `<span class="badge badge-paid">PAID</span>`
+                              : `<span class="badge badge-unpaid">UNPAID</span>`}
+                          </td>
+                          <td>
+                            ${rec.status === "UNPAID"
+                              ? `<button type="button" class="btn btn-success btn-sm mark-paid-btn" data-id="${rec.id}">PAID</button>`
+                              : `<span class="text-xs text-muted">${rec.paidAt ? new Date(rec.paidAt).toLocaleString() : "Paid"}</span>`}
+                          </td>
+                        </tr>
+                      `;
+                    }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("selectYesterdayBtn").addEventListener("click", () => {
+          selectedPaymentDate = yesterday;
+          renderCurrentView();
+        });
+        document.getElementById("selectTodayBtn").addEventListener("click", () => {
+          selectedPaymentDate = today;
+          renderCurrentView();
+        });
+        document.getElementById("paymentDatePicker").addEventListener("change", e => {
+          if (e.target.value) {
+            selectedPaymentDate = e.target.value;
+            renderCurrentView();
+          }
+        });
+        container.querySelectorAll(".mark-paid-btn").forEach(btn => {
+          btn.addEventListener("click", () => markPaymentAsPaid(btn.dataset.id));
+        });
+      }
+
+      /* =========================================================================
+         10. VIEW: VC ROUNDS
+      ========================================================================= */
+      function renderRounds(container) {
+        const metrics = getRoundMetrics();
+
+        container.innerHTML = `
+          <div class="alert alert-gold">
+            <span><strong>Single Main VC Structure:</strong> Only ONE Main VC exists. Each round runs for ${metrics.duration} days. When the admin selects a winner for the current round, that round completes and the next round starts automatically while every member continues contributing daily.</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Current Round</div>
+              <div class="stat-value">Round #${metrics.currentRound}</div>
+              <div class="stat-sub">Started ${formatDisplayDate(metrics.roundStart)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Next Opening Date</div>
+              <div class="stat-value" style="font-size: 1.12rem;">${formatDisplayDate(metrics.nextRoundDate)}</div>
+              <div class="stat-sub">${metrics.daysRemaining} day(s) remaining</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Completed Rounds</div>
+              <div class="stat-value">${metrics.completedRounds}</div>
+              <div class="stat-sub">Remaining winners: ${metrics.remainingWinners}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Round VC Amount</div>
+              <div class="stat-value">${formatCurrency(metrics.poolAmount)}</div>
+              <div class="stat-sub">${metrics.activeCount} members &times; ${formatCurrency(metrics.dailyAmt)} &times; ${metrics.duration}d</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Main VC Rounds Schedule</h3>
+              <button type="button" class="btn btn-gold btn-sm" id="roundsSelectWinnerBtn">Select Round #${metrics.currentRound} Winner</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Round #</th>
+                    <th>Start Date</th>
+                    <th>End / Next Date</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Winner</th>
+                    <th>VC Payout</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${appState.rounds.map(r => `
+                    <tr>
+                      <td class="font-bold">Round #${r.roundNumber}</td>
+                      <td>${formatDisplayDate(r.startDate)}</td>
+                      <td>${formatDisplayDate(r.endDate)}</td>
+                      <td>${r.durationDays} days</td>
+                      <td>
+                        ${r.status === "COMPLETED"
+                          ? `<span class="badge badge-paid">COMPLETED</span>`
+                          : `<span class="badge badge-gold">ACTIVE</span>`}
+                      </td>
+                      <td class="font-semibold">${r.winnerId ? escapeHtml(getMemberDisplayName(r.winnerId, r.winnerNameSnapshot)) : `<span class="text-muted">Pending Selection</span>`}</td>
+                      <td class="font-semibold">${r.payoutAmount !== null ? formatCurrency(r.payoutAmount) : formatCurrency(metrics.poolAmount) + " (Est.)"}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("roundsSelectWinnerBtn").addEventListener("click", () => switchView("winners"));
+      }
+
+      /* =========================================================================
+         11. VIEW: WINNERS MANAGEMENT
+      ========================================================================= */
+      function renderWinners(container) {
+        const metrics = getRoundMetrics();
+        const eligibleMembers = getActiveMembers().filter(m => !m.hasWon);
+        const today = getLocalDateStr();
+
+        container.innerHTML = `
+          <div class="grid-2 mb-4">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Manual Winner Selection &mdash; Round #${metrics.currentRound}</h3>
+                <span class="badge badge-gold">Admin Action</span>
+              </div>
+              <p class="text-sm text-muted mb-3">
+                Select one eligible member to receive the VC for <strong>Round #${metrics.currentRound}</strong>. Confirming completes Round #${metrics.currentRound}, advances to Round #${metrics.currentRound + 1}, and keeps all members active for daily payments.
+              </p>
+
+              ${getActiveMembers().length === 0 ? `
+                <div class="alert alert-warning">
+                  <span>No active members registered. Please add members first before selecting a winner.</span>
+                </div>
+              ` : eligibleMembers.length === 0 ? `
+                <div class="alert alert-success">
+                  <div>
+                    <strong>All Active Members Have Received Their VC!</strong>
+                    <p class="text-xs mt-2">Every active member in this Main VC cycle has received their payout. You may start a new Main VC cycle below without losing historical payment records.</p>
+                    <button type="button" class="btn btn-primary btn-sm mt-3" id="startNewCycleBtn">Start New Main VC Cycle</button>
+                  </div>
+                </div>
+              ` : `
+                <form id="winnerSelectionForm">
+                  <div class="form-group">
+                    <label for="winnerMemberSelect">Select Eligible Member (${eligibleMembers.length} remaining)</label>
+                    <select id="winnerMemberSelect" class="form-control" required>
+                      <option value="">-- Choose Member --</option>
+                      ${eligibleMembers.map(m => `
+                        <option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.id)})</option>
+                      `).join("")}
+                    </select>
+                  </div>
+                  <div class="grid-2">
+                    <div class="form-group">
+                      <label for="winnerDateInput">Winning Date</label>
+                      <input type="date" id="winnerDateInput" class="form-control" value="${today}" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="winnerAmountInput">Amount Received (Rs.)</label>
+                      <input type="number" id="winnerAmountInput" class="form-control" value="${metrics.poolAmount}" min="1" required />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">Confirm Winner &amp; Start Round #${metrics.currentRound + 1}</button>
+                </form>
+              `}
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Current Round Payout Summary</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <tbody>
+                    <tr><td class="text-muted">Active Round</td><td class="font-bold">Round #${metrics.currentRound}</td></tr>
+                    <tr><td class="text-muted">Round Start Date</td><td class="font-semibold">${formatDisplayDate(metrics.roundStart)}</td></tr>
+                    <tr><td class="text-muted">Next Opening Date</td><td class="font-semibold">${formatDisplayDate(metrics.nextRoundDate)}</td></tr>
+                    <tr><td class="text-muted">Duration</td><td class="font-semibold">${metrics.duration} Days</td></tr>
+                    <tr><td class="text-muted">Active Contributors</td><td class="font-semibold">${metrics.activeCount} Members</td></tr>
+                    <tr><td class="text-muted">Calculated VC Pool</td><td class="font-bold" style="color: var(--success);">${formatCurrency(metrics.poolAmount)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Winner History (${appState.winners.length})</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Round #</th>
+                    <th>Permanent Member ID</th>
+                    <th>Winner Name</th>
+                    <th>Winning Date</th>
+                    <th>Amount Received</th>
+                    <th>Daily Payment Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${appState.winners.length === 0
+                    ? `<tr><td colspan="6" class="text-muted">No winners recorded yet.</td></tr>`
+                    : [...appState.winners].reverse().map(w => `
+                      <tr>
+                        <td><span class="badge badge-gold">Round #${w.roundNumber}</span></td>
+                        <td class="mono text-xs">${escapeHtml(w.memberId)}</td>
+                        <td class="font-semibold">${escapeHtml(getMemberDisplayName(w.memberId, w.memberNameSnapshot))}</td>
+                        <td>${formatDisplayDate(w.winningDate)}</td>
+                        <td class="font-bold" style="color: var(--success);">${formatCurrency(w.amountReceived)}</td>
+                        <td><span class="badge badge-neutral">Continues Daily Payments</span></td>
+                      </tr>
+                    `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        const form = document.getElementById("winnerSelectionForm");
+        if (form) {
+          form.addEventListener("submit", e => {
+            e.preventDefault();
+            const memberId = document.getElementById("winnerMemberSelect").value;
+            const winDate = document.getElementById("winnerDateInput").value;
+            const amount = Number(document.getElementById("winnerAmountInput").value);
+            const member = getMemberById(memberId);
+
+            if (!member || member.hasWon) {
+              showToast("Please select an eligible member.", "error");
+              return;
+            }
+
+            openModal("Confirm Round Winner", `
+              <p class="mb-3">Confirm <strong>${escapeHtml(member.name)}</strong> (<span class="mono">${escapeHtml(member.id)}</span>) as the winner for <strong>Round #${metrics.currentRound}</strong>?</p>
+              <ul class="text-sm mb-3" style="padding-left: 1.2rem; color: var(--text-secondary);">
+                <li>VC Amount Received: <strong>${formatCurrency(amount)}</strong></li>
+                <li>Winning Date: <strong>${formatDisplayDate(winDate)}</strong></li>
+                <li>Round #${metrics.currentRound} completes and <strong>Round #${metrics.currentRound + 1}</strong> starts automatically.</li>
+                <li><strong>${escapeHtml(member.name)}</strong> will continue daily payments in all remaining rounds.</li>
+              </ul>
+              <div class="flex gap-2" style="justify-content: flex-end;">
+                <button type="button" class="btn" id="cancelWinBtn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmWinBtn">Confirm Winner</button>
+              </div>
+            `);
+
+            document.getElementById("cancelWinBtn").addEventListener("click", closeModal);
+            document.getElementById("confirmWinBtn").addEventListener("click", () => {
+              const roundNum = metrics.currentRound;
+              const duration = getEffectiveDuration();
+
+              member.hasWon = true;
+              member.wonRound = roundNum;
+
+              appState.winners.push({
+                id: generateId("WIN"),
+                memberId: member.id,
+                memberNameSnapshot: member.name,
+                roundNumber: roundNum,
+                winningDate: winDate,
+                amountReceived: amount
+              });
+
+              const activeRound = appState.rounds.find(r => r.roundNumber === roundNum);
+              if (activeRound) {
+                activeRound.status = "COMPLETED";
+                activeRound.endDate = winDate;
+                activeRound.winnerId = member.id;
+                activeRound.winnerNameSnapshot = member.name;
+                activeRound.payoutAmount = amount;
+              }
+
+              const nextRoundNum = roundNum + 1;
+              appState.rounds.push({
+                roundNumber: nextRoundNum,
+                startDate: winDate,
+                endDate: addDaysToDateStr(winDate, duration),
+                durationDays: duration,
+                status: "ACTIVE",
+                winnerId: null,
+                winnerNameSnapshot: null,
+                payoutAmount: null
+              });
+
+              appState.settings.currentRound = nextRoundNum;
+              appState.settings.currentRoundStartDate = winDate;
+
+              saveState();
+              closeModal();
+              showToast(`${member.name} confirmed as Round #${roundNum} winner. Round #${nextRoundNum} started.`, "success");
+              renderCurrentView();
+            });
+          });
+        }
+
+        const newCycleBtn = document.getElementById("startNewCycleBtn");
+        if (newCycleBtn) {
+          newCycleBtn.addEventListener("click", () => {
+            openModal("Start New Main VC Cycle", `
+              <p class="mb-3">Reset winner eligibility so all active members can participate in a new Main VC cycle while preserving all historical payment and winner records?</p>
+              <div class="flex gap-2" style="justify-content: flex-end;">
+                <button type="button" class="btn" id="cancelCycleBtn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmCycleBtn">Start New Cycle</button>
+              </div>
+            `);
+            document.getElementById("cancelCycleBtn").addEventListener("click", closeModal);
+            document.getElementById("confirmCycleBtn").addEventListener("click", () => {
+              appState.members.forEach(m => {
+                m.hasWon = false;
+                m.wonRound = null;
+              });
+              saveState();
+              closeModal();
+              showToast("New Main VC cycle initialized.", "success");
+              renderCurrentView();
+            });
+          });
+        }
+      }
+
+      /* =========================================================================
+         12. VIEW: PAYMENT HISTORY
+      ========================================================================= */
+      function renderHistory(container) {
+        const filtered = appState.payments
+          .filter(p => {
+            if (historyFilterDate && p.date !== historyFilterDate) return false;
+            if (historyFilterMember && p.memberId !== historyFilterMember) return false;
+            if (historyFilterStatus !== "ALL" && p.status !== historyFilterStatus) return false;
+            return true;
+          })
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+        const totalPaidSum = filtered
+          .filter(p => p.status === "PAID")
+          .reduce((s, p) => s + Number(p.amount), 0);
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Complete Payment History (${filtered.length} records)</h3>
+                <p class="text-xs text-muted mt-2">All historical daily payment records are permanently preserved across date changes and rounds.</p>
+              </div>
+              <span class="badge badge-paid">Filtered Paid Total: ${formatCurrency(totalPaidSum)}</span>
+            </div>
+
+            <div class="grid-3 mb-3">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="histDateFilter">Filter by Date</label>
+                <input type="date" id="histDateFilter" class="form-control" value="${historyFilterDate}" />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="histMemberFilter">Filter by Member</label>
+                <select id="histMemberFilter" class="form-control">
+                  <option value="">All Members</option>
+                  ${appState.members.map(m => `
+                    <option value="${escapeHtml(m.id)}" ${historyFilterMember === m.id ? "selected" : ""}>${escapeHtml(m.name)} (${escapeHtml(m.id)})</option>
+                  `).join("")}
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="histStatusFilter">Filter by Status</label>
+                <select id="histStatusFilter" class="form-control">
+                  <option value="ALL" ${historyFilterStatus === "ALL" ? "selected" : ""}>All Statuses</option>
+                  <option value="PAID" ${historyFilterStatus === "PAID" ? "selected" : ""}>PAID Only</option>
+                  <option value="UNPAID" ${historyFilterStatus === "UNPAID" ? "selected" : ""}>UNPAID Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <button type="button" class="btn btn-sm" id="clearHistFiltersBtn">Reset Filters</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Member ID</th>
+                    <th>Member Name</th>
+                    <th>Round</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Paid Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.length === 0
+                    ? `<tr><td colspan="7" class="text-muted">No payment records match the selected criteria.</td></tr>`
+                    : filtered.map(p => `
+                      <tr>
+                        <td>${formatDisplayDate(p.date)}</td>
+                        <td class="mono text-xs">${escapeHtml(p.memberId)}</td>
+                        <td class="font-semibold">${escapeHtml(getMemberDisplayName(p.memberId, p.memberNameSnapshot))}</td>
+                        <td>#${p.roundNumber || "-"}</td>
+                        <td>${formatCurrency(p.amount)}</td>
+                        <td>
+                          ${p.status === "PAID"
+                            ? `<span class="badge badge-paid">PAID</span>`
+                            : `<span class="badge badge-unpaid">UNPAID</span>`}
+                        </td>
+                        <td class="text-xs text-muted">${p.paidAt ? new Date(p.paidAt).toLocaleString() : "-"}</td>
+                      </tr>
+                    `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("histDateFilter").addEventListener("change", e => {
+          historyFilterDate = e.target.value;
+          renderHistory(container);
+        });
+        document.getElementById("histMemberFilter").addEventListener("change", e => {
+          historyFilterMember = e.target.value;
+          renderHistory(container);
+        });
+        document.getElementById("histStatusFilter").addEventListener("change", e => {
+          historyFilterStatus = e.target.value;
+          renderHistory(container);
+        });
+        document.getElementById("clearHistFiltersBtn").addEventListener("click", () => {
+          historyFilterDate = "";
+          historyFilterMember = "";
+          historyFilterStatus = "ALL";
+          renderHistory(container);
+        });
+      }
+
+      /* =========================================================================
+         13. VIEW: SETTINGS, DATA MANAGEMENT & GOOGLE SHEETS INTEGRATION
+      ========================================================================= */
+      const GOOGLE_APPS_SCRIPT_CODE = `/**
+ * AZAAN COMMITTEE MANAGEMENT - Google Apps Script Web App
+ * Developed by Ali Hassnain Bughio
+ * Manages 5 tabs: Members, Daily Payments, Winners, VC Rounds, Settings
+ */
+function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "ok", message: "Azaan Committee Management endpoint active" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var action = payload.action;
+
+    if (action === "TEST") {
+      ensureTabs_(ss);
+      return jsonResponse_({ status: "ok", message: "Connected and 5 tabs verified." });
+    }
+
+    if (action === "SYNC_MEMBERS") {
+      var sheet = getOrCreateTab_(ss, "Members", ["Member ID", "Member Name", "Phone", "Active", "Joined Date", "VC Received", "Won Round"]);
+      sheet.clearContents();
+      sheet.appendRow(["Member ID", "Member Name", "Phone", "Active", "Joined Date", "VC Received", "Won Round"]);
+      (payload.rows || []).forEach(function(r) {
+        sheet.appendRow([r.id, r.name, r.phone || "", r.active ? "YES" : "NO", r.joinedDate, r.hasWon ? "YES" : "NO", r.wonRound || ""]);
+      });
+      return jsonResponse_({ status: "ok", count: (payload.rows || []).length });
+    }
+
+    if (action === "SYNC_PAYMENTS") {
+      var sheet = getOrCreateTab_(ss, "Daily Payments", ["Payment ID", "Member ID", "Member Name", "Date", "Amount", "Status", "Paid Timestamp", "Round"]);
+      sheet.clearContents();
+      sheet.appendRow(["Payment ID", "Member ID", "Member Name", "Date", "Amount", "Status", "Paid Timestamp", "Round"]);
+      (payload.rows || []).forEach(function(r) {
+        sheet.appendRow([r.id, r.memberId, r.memberName, r.date, r.amount, r.status, r.paidAt || "", r.roundNumber || ""]);
+      });
+      return jsonResponse_({ status: "ok", count: (payload.rows || []).length });
+    }
+
+    if (action === "SYNC_WINNERS") {
+      var wSheet = getOrCreateTab_(ss, "Winners", ["Winner ID", "Round #", "Member ID", "Winner Name", "Winning Date", "Amount Received"]);
+      wSheet.clearContents();
+      wSheet.appendRow(["Winner ID", "Round #", "Member ID", "Winner Name", "Winning Date", "Amount Received"]);
+      (payload.rows || []).forEach(function(r) {
+        wSheet.appendRow([r.id, r.roundNumber, r.memberId, r.winnerName, r.winningDate, r.amountReceived]);
+      });
+      return jsonResponse_({ status: "ok", count: (payload.rows || []).length });
+    }
+
+    if (action === "SYNC_ROUNDS") {
+      var rSheet = getOrCreateTab_(ss, "VC Rounds", ["Round #", "Start Date", "End Date", "Duration Days", "Status", "Winner ID", "Winner Name", "Payout Amount"]);
+      rSheet.clearContents();
+      rSheet.appendRow(["Round #", "Start Date", "End Date", "Duration Days", "Status", "Winner ID", "Winner Name", "Payout Amount"]);
+      (payload.rounds || []).forEach(function(r) {
+        rSheet.appendRow([r.roundNumber, r.startDate, r.endDate, r.durationDays, r.status, r.winnerId || "", r.winnerName || "", r.payoutAmount || ""]);
+      });
+
+      var sSheet = getOrCreateTab_(ss, "Settings", ["Committee Name", "Total Members", "Daily Contribution", "Duration Days", "Current Round", "Next Opening Date"]);
+      sSheet.clearContents();
+      sSheet.appendRow(["Committee Name", "Total Members", "Daily Contribution", "Duration Days", "Current Round", "Next Opening Date"]);
+      if (payload.settings) {
+        sSheet.appendRow([payload.settings.committeeName, payload.settings.configuredTotalMembers, payload.settings.dailyContribution, payload.settings.durationDays, payload.settings.currentRound, payload.settings.nextOpeningDate]);
+      }
+      return jsonResponse_({ status: "ok", count: (payload.rounds || []).length });
+    }
+
+    return jsonResponse_({ status: "error", message: "Unknown action" });
+  } catch (err) {
+    return jsonResponse_({ status: "error", message: err.toString() });
+  }
+}
+
+function ensureTabs_(ss) {
+  getOrCreateTab_(ss, "Members", ["Member ID", "Member Name", "Phone", "Active", "Joined Date", "VC Received", "Won Round"]);
+  getOrCreateTab_(ss, "Daily Payments", ["Payment ID", "Member ID", "Member Name", "Date", "Amount", "Status", "Paid Timestamp", "Round"]);
+  getOrCreateTab_(ss, "Winners", ["Winner ID", "Round #", "Member ID", "Winner Name", "Winning Date", "Amount Received"]);
+  getOrCreateTab_(ss, "VC Rounds", ["Round #", "Start Date", "End Date", "Duration Days", "Status", "Winner ID", "Winner Name", "Payout Amount"]);
+  getOrCreateTab_(ss, "Settings", ["Committee Name", "Total Members", "Daily Contribution", "Duration Days", "Current Round", "Next Opening Date"]);
+}
+
+function getOrCreateTab_(ss, name, headers) {
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+  }
+  return sheet;
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      const GOOGLE_SHEETS_INSTRUCTIONS = `GOOGLE SHEETS INTEGRATION SETUP (ENGLISH)
+1. Open Google Drive and create a new Google Spreadsheet (e.g., "Azaan Committee Management").
+2. Click Extensions > Apps Script in the top menu of the spreadsheet.
+3. Replace any starter code with the Google Apps Script provided on the left and save the project.
+4. Click Deploy > New deployment > Select type: Web app.
+5. Set "Execute as" to: Me.
+6. Set "Who has access" to: Anyone.
+7. Click Deploy, grant permissions, and copy the Web App URL (ending in /exec).
+8. Paste the URL into the Google Sheets Web App URL box above, click Save URL, and click Test Connection.
+9. Use Sync Members, Sync Payments, Sync Winners, and Sync Rounds anytime to push data into the 5 tabs: Members, Daily Payments, Winners, VC Rounds, and Settings.`;
+
+      function executeFullDataReset() {
+        const preservedName = (appState && appState.settings && appState.settings.committeeName)
+          ? appState.settings.committeeName.trim()
+          : "AZAAN COMMITTEE MANAGEMENT";
+
+        // Remove only application-specific state storage (preserve login session and theme)
+        localStorage.removeItem(STORAGE_KEYS.STATE);
+
+        appState = createCleanEmptyState(preservedName);
+        saveState();
+
+        selectedPaymentDate = getLocalDateStr();
+        memberSearchQuery = "";
+        historyFilterDate = "";
+        historyFilterMember = "";
+        historyFilterStatus = "ALL";
+        sheetsStatus = { state: "NOT_CONNECTED", message: "Not Connected — Enter and save a Google Apps Script Web App URL." };
+
+        closeModal();
+        showToast("All application data has been reset successfully.", "success");
+        switchView("dashboard");
+      }
+
+      function renderSettings(container) {
+        const s = appState.settings;
+        const metrics = getRoundMetrics();
+
+        if (!s.sheetsWebAppUrl) {
+          sheetsStatus = { state: "NOT_CONNECTED", message: "Not Connected — Enter and save a Google Apps Script Web App URL." };
+        } else if (sheetsStatus.state === "NOT_CONNECTED" && s.sheetsWebAppUrl) {
+          sheetsStatus = { state: "UNVERIFIED", message: "URL Saved — Click 'Test Connection' to verify live Google Sheets access." };
+        }
+
+        container.innerHTML = `
+          <div class="grid-2 mb-4">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Main VC &amp; Branding Configuration</h3>
+              </div>
+              <form id="vcSettingsForm">
+                <div class="form-group">
+                  <label for="setCommitteeName">Committee / Application Name *</label>
+                  <input type="text" id="setCommitteeName" class="form-control" value="${escapeHtml(s.committeeName)}" required />
+                </div>
+
+                <div class="grid-3">
+                  <div class="form-group">
+                    <label for="setTotalMembers">Total Members</label>
+                    <input type="number" id="setTotalMembers" class="form-control" value="${s.configuredTotalMembers}" min="1" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="setDailyAmount">Daily Contribution (Rs.)</label>
+                    <input type="number" id="setDailyAmount" class="form-control" value="${s.dailyContribution}" min="1" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="setCurrentRound">Current Round #</label>
+                    <input type="number" id="setCurrentRound" class="form-control" value="${s.currentRound}" min="1" required />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label for="setDurationOption">VC Duration</label>
+                    <select id="setDurationOption" class="form-control">
+                      <option value="7" ${s.durationOption === "7" ? "selected" : ""}>7 days</option>
+                      <option value="10" ${s.durationOption === "10" ? "selected" : ""}>10 days</option>
+                      <option value="15" ${s.durationOption === "15" ? "selected" : ""}>15 days</option>
+                      <option value="20" ${s.durationOption === "20" ? "selected" : ""}>20 days</option>
+                      <option value="30" ${s.durationOption === "30" ? "selected" : ""}>30 days</option>
+                      <option value="custom" ${s.durationOption === "custom" ? "selected" : ""}>Custom days</option>
+                    </select>
+                  </div>
+                  <div class="form-group ${s.durationOption === "custom" ? "" : "hidden"}" id="customDurationGroup">
+                    <label for="setCustomDuration">Custom Duration (Days)</label>
+                    <input type="number" id="setCustomDuration" class="form-control" value="${s.customDurationDays}" min="1" max="365" />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label for="setStartDate">Main VC Start Date</label>
+                    <input type="date" id="setStartDate" class="form-control" value="${s.startDate}" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="setRoundStartDate">Current Round Start Date</label>
+                    <input type="date" id="setRoundStartDate" class="form-control" value="${s.currentRoundStartDate}" required />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Settings &amp; Recalculate Dates</button>
+              </form>
+            </div>
+
+            <div class="flex" style="flex-direction: column; gap: 1.25rem;">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Calculated VC Schedule</h3>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <tbody>
+                      <tr><td class="text-muted">Current Round</td><td class="font-bold">Round #${metrics.currentRound}</td></tr>
+                      <tr><td class="text-muted">Round Start Date</td><td class="font-semibold">${formatDisplayDate(metrics.roundStart)}</td></tr>
+                      <tr><td class="text-muted">Next Opening Date</td><td class="font-bold" style="color: var(--gold-deep);">${formatDisplayDate(metrics.nextRoundDate)}</td></tr>
+                      <tr><td class="text-muted">Days Remaining</td><td class="font-semibold">${metrics.daysRemaining} day(s)</td></tr>
+                      <tr><td class="text-muted">Completed Rounds</td><td class="font-semibold">${metrics.completedRounds}</td></tr>
+                      <tr><td class="text-muted">Remaining Winners</td><td class="font-semibold">${metrics.remainingWinners}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- DATA MANAGEMENT SECTION WITH RESET ALL DATA BUTTON -->
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Data Management</h3>
+                </div>
+                <p class="text-xs text-muted mb-3">Export a complete JSON backup, restore from an existing backup file, or permanently reset all application records.</p>
+                <div class="flex gap-2" style="flex-wrap: wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">Export JSON Backup</button>
+                  <label class="btn btn-sm" style="cursor: pointer;">
+                    Import JSON Backup
+                    <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+                  </label>
+                  <button type="button" class="btn btn-danger btn-sm" id="resetAllDataBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                      <path d="M3 3v5h5"/>
+                    </svg>
+                    <span>Reset All Data</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Google Sheets Integration Preparation</h3>
+                <p class="text-xs text-muted mt-2">Configure a Google Apps Script Web App URL to sync data into 5 tabs: Members, Daily Payments, Winners, VC Rounds, and Settings.</p>
+              </div>
+              <span class="badge ${sheetsStatus.state === "CONNECTED" ? "badge-paid" : "badge-unpaid"}">
+                ${sheetsStatus.state === "CONNECTED" ? "CONNECTED" : "NOT CONNECTED"}
+              </span>
+            </div>
+
+            <div class="alert ${sheetsStatus.state === "CONNECTED" ? "alert-success" : "alert-warning"}">
+              <span><strong>Connection Status:</strong> ${escapeHtml(sheetsStatus.message)}</span>
+            </div>
+
+            <div class="form-group">
+              <label for="sheetsUrlInput">Google Sheets Web App URL</label>
+              <div class="flex gap-2" style="flex-wrap: wrap;">
+                <input type="url" id="sheetsUrlInput" class="form-control" style="flex: 1; min-width: 260px;" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec" value="${escapeHtml(s.sheetsWebAppUrl || "")}" />
+                <button type="button" class="btn btn-primary" id="saveSheetsUrlBtn">Save URL</button>
+                <button type="button" class="btn" id="testSheetsBtn">Test Connection</button>
+              </div>
+            </div>
+
+            <div class="flex gap-2 mb-4" style="flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm" id="syncMembersBtn">Sync Members</button>
+              <button type="button" class="btn btn-sm" id="syncPaymentsBtn">Sync Payments</button>
+              <button type="button" class="btn btn-sm" id="syncWinnersBtn">Sync Winners</button>
+              <button type="button" class="btn btn-sm" id="syncRoundsBtn">Sync Rounds</button>
+              <button type="button" class="btn btn-gold btn-sm" id="copyScriptBtn">Copy Script</button>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="appsScriptViewer">Google Apps Script Code (5 Tabs)</label>
+                <textarea id="appsScriptViewer" class="form-control mono text-xs" rows="12" readonly>${escapeHtml(GOOGLE_APPS_SCRIPT_CODE)}</textarea>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="setupInstructionsViewer">Setup Instructions (English)</label>
+                <textarea id="setupInstructionsViewer" class="form-control text-xs" rows="12" readonly>${escapeHtml(GOOGLE_SHEETS_INSTRUCTIONS)}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const durationSelect = document.getElementById("setDurationOption");
+        const customGroup = document.getElementById("customDurationGroup");
+        durationSelect.addEventListener("change", () => {
+          customGroup.classList.toggle("hidden", durationSelect.value !== "custom");
+        });
+
+        document.getElementById("vcSettingsForm").addEventListener("submit", e => {
+          e.preventDefault();
+          const newName = document.getElementById("setCommitteeName").value.trim();
+          if (!newName) {
+            showToast("Committee name cannot be empty.", "error");
+            return;
+          }
+
+          appState.settings.committeeName = newName;
+          appState.settings.configuredTotalMembers = Math.max(1, parseInt(document.getElementById("setTotalMembers").value, 10) || 21);
+          appState.settings.dailyContribution = Math.max(1, parseFloat(document.getElementById("setDailyAmount").value) || 100);
+          appState.settings.currentRound = Math.max(1, parseInt(document.getElementById("setCurrentRound").value, 10) || 1);
+          appState.settings.durationOption = durationSelect.value;
+          if (durationSelect.value === "custom") {
+            appState.settings.customDurationDays = Math.max(1, parseInt(document.getElementById("setCustomDuration").value, 10) || 15);
+          }
+          appState.settings.startDate = document.getElementById("setStartDate").value;
+          appState.settings.currentRoundStartDate = document.getElementById("setRoundStartDate").value;
+
+          const activeRound = appState.rounds.find(r => r.status === "ACTIVE");
+          if (activeRound) {
+            const dur = getEffectiveDuration();
+            activeRound.roundNumber = appState.settings.currentRound;
+            activeRound.startDate = appState.settings.currentRoundStartDate;
+            activeRound.durationDays = dur;
+            activeRound.endDate = addDaysToDateStr(activeRound.startDate, dur);
+          }
+
+          saveState();
+          applyBrandName();
+          showToast("Settings saved and next opening date updated.", "success");
+          renderCurrentView();
+        });
+
+        document.getElementById("exportJsonBtn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `azaan_committee_backup_${getLocalDateStr()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("JSON backup exported.", "success");
+        });
+
+        document.getElementById("importJsonInput").addEventListener("change", e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = evt => {
+            try {
+              const parsed = JSON.parse(evt.target.result);
+              if (!parsed || typeof parsed !== "object" || !parsed.settings || !Array.isArray(parsed.members) || !Array.isArray(parsed.payments)) {
+                throw new Error("Invalid backup file format.");
+              }
+              appState = parsed;
+              ensureDailyCycleIntegrity();
+              saveState();
+              applyBrandName();
+              showToast("JSON backup imported successfully.", "success");
+              renderCurrentView();
+            } catch (err) {
+              showToast("Import rejected: " + err.message, "error");
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Reset All Data Confirmation Modal
+        document.getElementById("resetAllDataBtn").addEventListener("click", () => {
+          openModal("Reset All Data", `
+            <p class="mb-4" style="font-size: 0.94rem; line-height: 1.55;">
+              Are you sure you want to reset all application data? This action cannot be undone.
+            </p>
+            <div class="flex gap-2" style="justify-content: flex-end;">
+              <button type="button" class="btn" id="cancelResetAllBtn">Cancel</button>
+              <button type="button" class="btn btn-danger" id="confirmResetAllBtn">Yes, Reset All Data</button>
+            </div>
+          `);
+          document.getElementById("cancelResetAllBtn").addEventListener("click", closeModal);
+          document.getElementById("confirmResetAllBtn").addEventListener("click", executeFullDataReset);
+        });
+
+        document.getElementById("saveSheetsUrlBtn").addEventListener("click", () => {
+          const url = document.getElementById("sheetsUrlInput").value.trim();
+          appState.settings.sheetsWebAppUrl = url;
+          sheetsStatus = url
+            ? { state: "UNVERIFIED", message: "URL Saved — Click 'Test Connection' to verify endpoint." }
+            : { state: "NOT_CONNECTED", message: "Not Connected — No Web App URL saved." };
+          saveState();
+          showToast(url ? "Web App URL saved." : "Web App URL cleared.", "info");
+          renderCurrentView();
+        });
+
+        document.getElementById("copyScriptBtn").addEventListener("click", () => {
+          navigator.clipboard.writeText(GOOGLE_APPS_SCRIPT_CODE).then(() => {
+            showToast("Google Apps Script copied to clipboard.", "success");
+          });
+        });
+
+        document.getElementById("testSheetsBtn").addEventListener("click", () => syncToGoogleSheets("TEST"));
+        document.getElementById("syncMembersBtn").addEventListener("click", () => syncToGoogleSheets("SYNC_MEMBERS"));
+        document.getElementById("syncPaymentsBtn").addEventListener("click", () => syncToGoogleSheets("SYNC_PAYMENTS"));
+        document.getElementById("syncWinnersBtn").addEventListener("click", () => syncToGoogleSheets("SYNC_WINNERS"));
+        document.getElementById("syncRoundsBtn").addEventListener("click", () => syncToGoogleSheets("SYNC_ROUNDS"));
+      }
+
+      async function syncToGoogleSheets(action) {
+        const url = (appState.settings.sheetsWebAppUrl || "").trim();
+        if (!url) {
+          sheetsStatus = { state: "NOT_CONNECTED", message: "Not Connected — Please enter and save a valid Google Apps Script Web App URL." };
+          showToast("Configure and save a Google Sheets Web App URL first.", "error");
+          renderCurrentView();
+          return;
+        }
+
+        const metrics = getRoundMetrics();
+        const payload = { action };
+
+        if (action === "SYNC_MEMBERS") {
+          payload.rows = appState.members.map(m => ({
+            id: m.id,
+            name: m.name,
+            phone: m.phone || "",
+            active: m.active !== false,
+            joinedDate: m.joinedDate,
+            hasWon: Boolean(m.hasWon),
+            wonRound: m.wonRound || ""
+          }));
+        } else if (action === "SYNC_PAYMENTS") {
+          payload.rows = appState.payments.map(p => ({
+            id: p.id,
+            memberId: p.memberId,
+            memberName: getMemberDisplayName(p.memberId, p.memberNameSnapshot),
+            date: p.date,
+            amount: p.amount,
+            status: p.status,
+            paidAt: p.paidAt || "",
+            roundNumber: p.roundNumber || ""
+          }));
+        } else if (action === "SYNC_WINNERS") {
+          payload.rows = appState.winners.map(w => ({
+            id: w.id,
+            roundNumber: w.roundNumber,
+            memberId: w.memberId,
+            winnerName: getMemberDisplayName(w.memberId, w.memberNameSnapshot),
+            winningDate: w.winningDate,
+            amountReceived: w.amountReceived
+          }));
+        } else if (action === "SYNC_ROUNDS") {
+          payload.rounds = appState.rounds.map(r => ({
+            roundNumber: r.roundNumber,
+            startDate: r.startDate,
+            endDate: r.endDate,
+            durationDays: r.durationDays,
+            status: r.status,
+            winnerId: r.winnerId || "",
+            winnerName: r.winnerId ? getMemberDisplayName(r.winnerId, r.winnerNameSnapshot) : "",
+            payoutAmount: r.payoutAmount || ""
+          }));
+          payload.settings = {
+            committeeName: appState.settings.committeeName,
+            configuredTotalMembers: appState.settings.configuredTotalMembers,
+            dailyContribution: appState.settings.dailyContribution,
+            durationDays: metrics.duration,
+            currentRound: metrics.currentRound,
+            nextOpeningDate: metrics.nextRoundDate
+          };
+        }
+
+        showToast(`Sending ${action} request to Google Sheets...`, "info");
+
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          if (data.status === "ok") {
+            sheetsStatus = {
+              state: "CONNECTED",
+              message: `Connected (${new Date().toLocaleTimeString()}) — ${data.message || "Synchronization successful."}`
+            };
+            showToast(`Google Sheets ${action} completed.`, "success");
+          } else {
+            throw new Error(data.message || "Apps Script returned an error");
+          }
+        } catch (err) {
+          sheetsStatus = {
+            state: "NOT_CONNECTED",
+            message: `Not Connected — Request failed (${err.message}). Verify Web App URL and "Anyone" access.`
+          };
+          showToast(`Google Sheets error: ${err.message}`, "error");
+        }
+
+        renderCurrentView();
+      }
+
+      /* =========================================================================
+         14. APPLICATION BOOTSTRAP
+      ========================================================================= */
+      document.addEventListener("DOMContentLoaded", () => {
+        initTheme();
+        loadState();
+        applyBrandName();
+        startSystemClockWatcher();
+
+        document.getElementById("togglePasswordBtn").addEventListener("click", () => {
+          const pwdInput = document.getElementById("loginPassword");
+          pwdInput.type = pwdInput.type === "password" ? "text" : "password";
+        });
+
+        document.getElementById("loginForm").addEventListener("submit", e => {
+          e.preventDefault();
+          const username = document.getElementById("loginUsername").value.trim();
+          const password = document.getElementById("loginPassword").value;
+          const errBox = document.getElementById("loginError");
+
+          if (username === "admin" && password === "admin123") {
+            errBox.classList.add("hidden");
+            localStorage.setItem(STORAGE_KEYS.AUTH, "true");
+            checkAuth();
+            showToast("Authenticated as Admin.", "success");
+          } else {
+            errBox.textContent = "Invalid credentials. Use default login: admin / admin123";
+            errBox.classList.remove("hidden");
+          }
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+          localStorage.removeItem(STORAGE_KEYS.AUTH);
+          checkAuth();
+        });
+
+        document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+
+        document.querySelectorAll(".nav-item").forEach(btn => {
+          btn.addEventListener("click", () => switchView(btn.dataset.view));
+        });
+
+        document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+          document.getElementById("sidebar").classList.add("open");
+          document.getElementById("sidebarOverlay").classList.remove("hidden");
+        });
+        document.getElementById("sidebarOverlay").addEventListener("click", closeMobileSidebar);
+
+        document.getElementById("modalBackdrop").addEventListener("click", e => {
+          if (e.target.id === "modalBackdrop") closeModal();
+        });
+
+        checkAuth();
+      });
+    })();
+  </script>
+</body>
+</html>
